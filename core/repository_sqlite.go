@@ -5,7 +5,7 @@ import (
 	"errors"
 	"log"
 
-	"github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 var (
@@ -20,7 +20,7 @@ type SQLiteRepository struct {
 }
 
 func NewSQLiteRepository() *SQLiteRepository {
-	db, err := sql.Open("sqlite3", "file:foobar?mode=memory&cache=shared")
+	db, err := sql.Open("sqlite", "file:foobar?mode=memory&cache=shared")
 	// db, err := sql.Open("sqlite3", "file:foobar.sqlite")
 	if err != nil {
 		log.Fatal(err)
@@ -67,13 +67,8 @@ func (r *SQLiteRepository) Import(tilbits []Tilbit) error {
 func (r *SQLiteRepository) Create(tilbit Tilbit) (*Tilbit, error) {
 	res, err := r.db.Exec("INSERT INTO tilbits(text, hash, sourceAuthor, sourceName, sourceUrl, sourceAddedOn, sourceLocationUrl, sourceLocationLineNumber) values(?,?,?,?,?,?,?,?)",
 		tilbit.Text, tilbit.Hash(), tilbit.Data.Author, tilbit.Data.Source, tilbit.Data.Url, tilbit.Data.AddedOn, tilbit.Location.Uri, tilbit.Location.LineNumber)
+
 	if err != nil {
-		var sqliteErr sqlite3.Error
-		if errors.As(err, &sqliteErr) {
-			if errors.Is(sqliteErr.ExtendedCode, sqlite3.ErrConstraintUnique) {
-				return nil, ErrDuplicate
-			}
-		}
 		return nil, err
 	}
 
