@@ -10,7 +10,7 @@ type Configuration struct {
 	sources      []string
 }
 
-var Config = Configuration{"box", make([]string, 0)}
+var Config = Configuration{"block", make([]string, 0)}
 
 func RootCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 	rcmd := cobra.Command{
@@ -37,7 +37,7 @@ func init() {
 	rootCmd.AddCommand(sourcesCmd)
 	rootCmd.AddCommand(showCmd)
 	rootCmd.SetVersionTemplate("TILBit version: {{.Version}}\n")
-	rootCmd.PersistentFlags().StringVarP(&Config.outputFormat, "output-format", "f", "box", "Output format for show command")
+	rootCmd.PersistentFlags().StringVarP(&Config.outputFormat, "output-format", "f", "block", "Output format for show command")
 }
 
 // Execute executes the root command.

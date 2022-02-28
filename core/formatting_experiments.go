@@ -1,6 +1,7 @@
 package core
 
 import (
+	"math"
 	"math/rand"
 	"strconv"
 	"time"
@@ -35,11 +36,7 @@ func GetRandomStyle() (style Style) {
 func Block(tilbit Tilbit) string {
 	style := GetRandomStyle()
 
-	// blockStyle := lipgloss.NewStyle().
-	// 	Margin(1, 2).
-	// Width(80)
-
-	maxWidth := pterm.GetTerminalWidth() - 2
+	maxWidth := int(math.Min(80, float64(pterm.GetTerminalWidth()-2)))
 
 	bodyStyle := lipgloss.NewStyle().
 		Align(lipgloss.Left).
@@ -50,7 +47,6 @@ func Block(tilbit Tilbit) string {
 		Width(maxWidth)
 
 	var source string
-	// var addedOn string
 	var id string
 
 	barStyle := lipgloss.NewStyle().
@@ -83,5 +79,5 @@ func Block(tilbit Tilbit) string {
 		id,
 	)
 
-	return bar + "\n" + body + "\n\n"
+	return bar + "\n" + body + "\n"
 }
