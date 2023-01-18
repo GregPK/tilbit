@@ -16,8 +16,7 @@ dist/
 *.out
 
 # Ignore private TILs
-data/private.txt
-data/My Clippings.txt
+data/
 
 # Dependency directories (remove the comment below to include it)
 # vendor/

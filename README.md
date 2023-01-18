@@ -14,6 +14,13 @@ Retain the information you consume. Think deeply about things you learn.
 - Parse highlights done on a Kindle (via "My Clippings.txt" file)
 - Support for a custom Markdown file format for TILs from one source.
 
+## Annotations
+
+Goal: make space to think about the presented quote.
+Add further thoughts on the subject.
+Review previous thoughs and learn how you are changing your thinking.
+
+
 ## Usage
 
 Get random tilbit from [default sources](#default_sources):
@@ -70,18 +77,28 @@ tilbit show random -f=yaml
 - A negative result is a result. If you haven't learned anything worthwhile, think about how you got to that particular item. What made you want to read it? How did it draw you in.
 
 
-## Temporary database migration plan - to be removed.
+## Developer notes
 
-I want to transition the tool to have a permanent local database of items. This is general has a lot of strong points, mostly relating to how data can be queried without re-inventing the wheel.
+Keeping some development notes and plans here.
+This is a temporary sections that changes and sections are removed as the features are implemented.
 
-To keep the simplicity of having just a set of text files that can be freely edited, I've decided to keep the option of having them as sources. The db will be used to annotate them. The only problem this approach has, is that if the content of the tilbit changes, there will be orphaned items in the database. This could potentially be solved by caching the content of the tilbit and if any orpans are detected, to try to find the new iteration using some kind of fuzzy text metric (like Levenshtein distance).
+### Temporary database migration plan - to be removed.
 
-I want to do this in a very non-breaking and small steps approach so the tentative plan is to:
+There was certain time when all of the sources were parsed and then inserted into an sqlite database locally. This was made mostly to try to track the annotations without littering the original quotes. After some long deliberation I think this was misguided. Any such annotations devoid from the text would lead to making sure the notes are linked to the text. This would probably have to be done via the text ID.
 
-- [x] keep the source approach for now
-- [x] refactor the current sources into a new repository struct
-- [x] implement and test the db handlers and all the db as a new alternative repository
-- [x] implement importers that will wrap current parsers
-- [x] the db will be an in-memory database for the time being that runs importers on each run
-- [x] this will allow for gradual testing and moving to a new approach
-- [ ] at some point, I will just move the sqlite from in-memory to a file and cut down on the overhead
+While not totally worth scrapping as an idea, I think it's worth coming up with a syntax for the annotations that will preserve them to be integrated into the source files. 
+
+The database integration might be useful to keep a cache of the database, and for easier implementation of features (finding things, etc) since they will be done on the database, and not on plain text files. 
+
+### Caching
+
+Naive approach: check all sources modified time vs db file modified time. Rebuild database if newer.
+Maybe worth checking if this is even worth doing.
+
+### My clippings + annnotations
+
+"My clippings.txt" is a kindle file that keeps all notes from kindle. It's a special priopriatery file, but I have a lot of notes in it that I would like to:
+- Add annotations to
+- Add metadata to
+
+The contents of the file rarely change (ie. only a note is made, it will be there). This means that we can somehow attach that data to the content hash. Next step would be to keep that data somewhere to check for the rare occasions when the hash does change, or is removed.

@@ -26,7 +26,7 @@ func ShowCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 			}
 		},
 	}
-	cmd.Flags().StringVarP(&Config.outputFormat, "output-format", "f", "box", "Output format for show command")
+	cmd.Flags().StringVarP(&Config.outputFormat, "output-format", "f", "block", "Output format for show command")
 	cmd.Flags().StringSliceVarP(&Config.sources, "source", "i", make([]string, 0), "Source list. Currently only handles directories. Ultimately will handle arbitrary URIs")
 	return &cmd
 }

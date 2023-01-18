@@ -43,7 +43,7 @@ while IFS= read -r target; do
         if [[ $GOOS == "darwin" ]]; then
             arms="7"
         elif [[ $GOOS == "windows" ]]; then
-            arms="7"
+            arms=""
         elif [[ $GOOS == *"bsd"  ]]; then
             arms="7"
         else
