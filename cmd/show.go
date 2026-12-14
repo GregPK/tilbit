@@ -22,7 +22,7 @@ func ShowCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 			}
 			for _, tilbit := range tilbits {
 				text, _ := core.GetBitString(tilbit, Config.outputFormat)
-				fmt.Fprintf(cmd.OutOrStdout(), text)
+				fmt.Fprint(cmd.OutOrStdout(), text)
 			}
 		},
 	}

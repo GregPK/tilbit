@@ -2,61 +2,66 @@ package cmd
 
 import (
 	"bytes"
-	"io/ioutil"
+	"strings"
 	"testing"
 
 	"github.com/GregPK/tilbit/core"
-	"github.com/MarvinJWendt/testza"
+	"gopkg.in/yaml.v2"
 )
 
-var inputTilbits []core.Tilbit
-
 func TestShowTextCommand(t *testing.T) {
-	b := bytes.NewBufferString("")
-	cmd := ShowCmd(core.Tilbit{Text: "Tilbit text"})
-	cmd.SetOut(b)
+	bit := core.Tilbit{Text: "Tilbit text with 25% growth"}
+	var out bytes.Buffer
+	cmd := ShowCmd(bit)
+	cmd.SetOut(&out)
 	cmd.SetArgs([]string{"-f=text", "random"})
-	cmd.Execute()
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
 
-	out, err := ioutil.ReadAll(b)
-	testza.AssertNoError(t, err)
-	testza.AssertEqual(t, "Tilbit text\n   --  (id: 1ff954c5)", string(out))
+	want := bit.Text + "\n (id: " + bit.Id() + ")"
+	if got := out.String(); got != want {
+		t.Errorf("text output = %q, want %q", got, want)
+	}
 }
-func TestShowYamlCommand(t *testing.T) {
-	b := bytes.NewBufferString("")
-	cmd := ShowCmd(core.Tilbit{Text: "Tilbit text"})
-	cmd.SetOut(b)
-	cmd.SetArgs([]string{"-f=yaml", "random"})
-	cmd.Execute()
 
-	out, err := ioutil.ReadAll(b)
-	testza.AssertNoError(t, err)
-	expected :=
-		`text: Tilbit text
-data:
-  author: ""
-  source: ""
-  url: ""
-  addedon: ""
-  private: ""
-location:
-  uri: ""
-  linenumber: 0
-dbid: 0
-dbhash: ""
-`
-	testza.AssertEqual(t, expected, string(out))
+func TestShowYamlCommand(t *testing.T) {
+	bit := core.Tilbit{
+		Text: "Tilbit text",
+		Data: core.SourceMetadata{Source: "Sample notes"},
+	}
+	var out bytes.Buffer
+	cmd := ShowCmd(bit)
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"-f=yaml", "random"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+
+	var got core.Tilbit
+	if err := yaml.UnmarshalStrict(out.Bytes(), &got); err != nil {
+		t.Fatalf("decode YAML output: %v", err)
+	}
+	if got.Text != bit.Text || got.Data != bit.Data || got.DbHash != bit.Hash() || got.DbID < 1 {
+		t.Errorf("unexpected YAML entry: %+v", got)
+	}
 }
 
 func TestRootCommand(t *testing.T) {
-	b := bytes.NewBufferString("")
-	cmd := RootCmd(core.Tilbit{Text: "Tilbit text"})
-	cmd.SetOut(b)
-	cmd.Execute()
+	bit := core.Tilbit{Text: "Tilbit text"}
+	var out bytes.Buffer
+	cmd := RootCmd(bit)
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
 
-	out, err := ioutil.ReadAll(b)
-	testza.AssertNoError(t, err)
-	// Fixme: Somewhere along the way, the format for the text command gets reset to box
-	// Not sure why and how I would fix it just now.
-	testza.AssertEqual(t, "", string(out))
+	// The default block puts the ID above the text and may include terminal styling.
+	got := out.String()
+	idIndex := strings.Index(got, bit.Id())
+	textIndex := strings.Index(got, bit.Text)
+	if idIndex < 0 || textIndex <= idIndex {
+		t.Errorf("default output should show the ID above the entry text, got %q", got)
+	}
 }
