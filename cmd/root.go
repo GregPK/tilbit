@@ -5,30 +5,24 @@ import (
 	"github.com/spf13/cobra"
 )
 
-type Configuration struct {
-	outputFormat string
-	sources      []string
-}
-
-var Config = Configuration{"block", make([]string, 0)}
-
 func RootCmd(inputTilbits ...core.Tilbit) *cobra.Command {
-	rcmd := cobra.Command{
+	var options displayOptions
+	rcmd := &cobra.Command{
 		Use:   "tilbit",
 		Short: "TILBit",
-		Long: `Write down your learnings.
-					 Revise them on each new terminal window.`,
-		Run: func(cmd *cobra.Command, args []string) {
-			showCmd := ShowCmd(inputTilbits...)
-			if len(args) == 0 {
-				args = append(args, "random")
+		Long:  "Write down your learnings and revisit them when you open a terminal.",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			query := "random"
+			if len(args) > 0 {
+				query = args[0]
 			}
-			showCmd.Run(cmd, args)
+			return options.show(cmd, query, inputTilbits)
 		},
 		Version: core.VERSION,
 	}
-	rcmd.Flags().Bool("leading-newline", false, "Print a blank line before block or box output")
-	return &rcmd
+	options.bindFlags(rcmd)
+	rcmd.AddCommand(demoCmd())
+	return rcmd
 }
 
 var rootCmd = RootCmd()
@@ -36,9 +30,8 @@ var rootCmd = RootCmd()
 func init() {
 	rootCmd.AddCommand(addCmd)
 	rootCmd.AddCommand(sourcesCmd)
-	rootCmd.AddCommand(showCmd)
+	rootCmd.AddCommand(ShowCmd())
 	rootCmd.SetVersionTemplate("TILBit version: {{.Version}}\n")
-	rootCmd.PersistentFlags().StringVarP(&Config.outputFormat, "output-format", "f", "block", "Output format for show command")
 }
 
 // Execute executes the root command.

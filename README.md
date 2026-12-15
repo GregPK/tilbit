@@ -24,9 +24,40 @@ Build the CLI with `go build .` and put the resulting binary on your `PATH`. To 
 | --- | --- |
 | `tilbit` or `tilbit show random` | One random entry |
 | `tilbit show all` | All entries |
-| `tilbit show <id>` | The entry with the given ID, shown next to each entry |
+| `tilbit show <id>` | The entry with the given ID, shown in the card footer |
 
-Use `-f` to choose an output format. `block` is the default terminal view, `box` draws a border, `text` prints plain text, and `yaml` exposes the entry metadata.
+### Output formats and palettes
+
+Run `tilbit demo` (or `go run . demo` from the checkout) to compare every format and named palette on the same sample. To see one color across all card formats, run `tilbit demo --palette=blue`. Copy the flags above the preview you like into your usual `tilbit` command.
+
+| Format (`-f`) | Appearance |
+| --- | --- |
+| `rounded` | Thin rounded outline |
+| `rail` | Accent line on the left |
+| `filled` (default) | Tinted panel between two horizontal rules |
+| `legacy-block` | Original solid block with a bright ANSI fill |
+| `legacy-box` | Original rounded box with an accent border |
+| `text` | Plain text |
+| `yaml` | Entry and metadata as YAML |
+
+Existing commands can use `block` as an alias for `filled` and `box` as an alias for `rounded`.
+
+| Palette | Light-terminal accent | Dark-terminal accent |
+| --- | --- | --- |
+| `teal` (modern default) | `#0F766E` | `#5EEAD4` |
+| `amber` | `#92400E` | `#FCD34D` |
+| `blue` (legacy default) | `#1D4ED8` | `#93C5FD` |
+| `rose` | `#9F1239` | `#FDA4AF` |
+| `violet` | `#6D28D9` | `#C4B5FD` |
+| `mono` | Terminal defaults | Terminal defaults |
+
+The color palettes adapt to light and dark terminals. The filled panel uses a tint in truecolor terminals and keeps its horizontal rules in 256-color and monochrome output. For 16-color terminals, `mono`, or `NO_COLOR=1`, cards use the terminal’s default colors.
+
+Use `--palette=random` with any card format to pick a color for each entry, or run `tilbit demo --palette=random` to preview it. `legacy-block` samples the original ANSI fills and pairs them with black or white text for contrast. The other card formats sample the five named color palettes.
+
+```bash
+go run . show 8cf2f85b --source=seeds/ralph-waldo-emerson.tilbit.md -f rail --palette=violet
+```
 
 For a blank line before the card, run `tilbit --leading-newline` or `tilbit show random --leading-newline`.
 

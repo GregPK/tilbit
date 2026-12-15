@@ -2,62 +2,74 @@ package core
 
 import (
 	"fmt"
-	"math"
-	"math/rand"
-	"strconv"
+	"strings"
 	"time"
 
 	"github.com/charmbracelet/glamour"
-	"github.com/charmbracelet/lipgloss"
-	"github.com/eidolon/wordwrap"
-	"github.com/pterm/pterm"
 	"gopkg.in/yaml.v2"
 )
 
-func GetBitString(tilbit Tilbit, format string) (str string, err error) {
-	if format == "box" {
-		printBox(tilbit)
-	} else if format == "block" {
-		str = Block(tilbit)
-	} else if format == "yaml" {
-		str = printYaml(tilbit)
-	} else {
-		str = printString(tilbit)
+type OutputRenderer struct {
+	Render func(Tilbit) string
+	IsCard bool
+}
+
+func OutputFormats() []string {
+	return append(CardFormats(), "legacy-block", "legacy-box", "text", "yaml")
+}
+
+func NewOutputRenderer(format, palette string) (OutputRenderer, error) {
+	switch format {
+	case "block":
+		format = "filled"
+	case "box":
+		format = "rounded"
 	}
 
-	return
+	if _, ok := cardFrames[format]; ok {
+		if palette == "" {
+			palette = "teal"
+		}
+		render, err := newTerminalCardRenderer(format, palette)
+		if err != nil {
+			return OutputRenderer{}, err
+		}
+		return OutputRenderer{Render: render, IsCard: true}, nil
+	}
+
+	switch format {
+	case "legacy-block", "legacy-box":
+		if palette == "" {
+			palette = "blue"
+		}
+		render, err := newLegacyCardRenderer(format, palette)
+		if err != nil {
+			return OutputRenderer{}, err
+		}
+		return OutputRenderer{Render: render, IsCard: true}, nil
+	case "text":
+		return OutputRenderer{Render: printString}, nil
+	case "yaml":
+		return OutputRenderer{Render: printYaml}, nil
+	default:
+		return OutputRenderer{}, fmt.Errorf("unknown output format %q (choose from %s)", format, strings.Join(OutputFormats(), ", "))
+	}
 }
 
-func printBox(tilbit Tilbit) {
-	rand.Seed(time.Now().UnixNano())
-
-	color := strconv.Itoa(rand.Intn(15))
-	dialogBoxStyle := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(lipgloss.Color(color)).
-		Padding(0, 1).
-		BorderTop(true).
-		BorderLeft(true).
-		BorderRight(true).
-		BorderBottom(true)
-
-	_, width := wrapText(tilbit.Text)
-	footerId := printFooter(tilbit, true, false)
-	// footer := printFooter(tilbit, false, false)
-
-	out := PrintMarkdown(tilbit.Text)
-	question := lipgloss.NewStyle().Width(width - 1).Align(lipgloss.Left).Render(out + "\n" + footerId)
-
-	dialog := lipgloss.Place(width, -1,
-		lipgloss.Left, lipgloss.Left,
-		dialogBoxStyle.Render(question),
-	)
-
-	fmt.Print(dialog)
+func GetBitString(tilbit Tilbit, format string) (string, error) {
+	renderer, err := NewOutputRenderer(format, "")
+	if err != nil {
+		return "", err
+	}
+	return renderer.Render(tilbit), nil
 }
 
-func PrintMarkdown(text string) (out string) {
-	style := `
+func Block(tilbit Tilbit) string {
+	text, _ := GetBitString(tilbit, "filled")
+	return text
+}
+
+const markdownStyle = `
 	{
 		"document": {
 			"block_prefix": "",
@@ -67,21 +79,14 @@ func PrintMarkdown(text string) (out string) {
 	}
 	`
 
+func PrintMarkdown(text string) (out string) {
 	r, _ := glamour.NewTermRenderer(
 		glamour.WithAutoStyle(),
 		glamour.WithWordWrap(0),
-		glamour.WithStylesFromJSONBytes([]byte(style)),
+		glamour.WithStylesFromJSONBytes([]byte(markdownStyle)),
 	)
 	out, _ = r.Render(text)
 	return
-}
-
-func printPtermBox(tilbit Tilbit) {
-	text, _ := wrapText(tilbit.Text)
-	footerId := printFooter(tilbit, true, false)
-	// footer := printFooter(tilbit, false, false)
-
-	pterm.DefaultBox.WithTitle(footerId).WithTitleBottomRight().WithRightPadding(0).WithBottomPadding(0).Println(text)
 }
 
 func printString(tilbit Tilbit) (text string) {
@@ -97,27 +102,6 @@ func printYaml(tilbit Tilbit) (text string) {
 	} else {
 		text = string(data)
 	}
-	return
-}
-
-var defTermSize = 120
-
-// Wraps and pads the body text based on the terminal size
-// Returns the result text and the wrapped size
-func wrapText(text string) (wrapped string, wrapWidth int) {
-	termSize := pterm.GetTerminalWidth()
-	if termSize < 1 { // probably running headless
-		termSize = defTermSize
-	}
-	wrapWidth = int(math.Min(float64(defTermSize), float64(termSize)-3))
-
-	if len(text) >= int(wrapWidth) {
-		wrapper := wordwrap.Wrapper(int(wrapWidth), true)
-		wrapped = wrapper(text)
-	} else {
-		wrapped = text
-	}
-
 	return
 }
 

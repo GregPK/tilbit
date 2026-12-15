@@ -14,13 +14,13 @@ require (
 	github.com/charmbracelet/glamour v0.5.0 // indirect
 	github.com/charmbracelet/lipgloss v0.4.0 // indirect
 	github.com/danwakefield/fnmatch v0.0.0-20160403171240-cbb64ac3d964 // indirect
-	github.com/eidolon/wordwrap v0.0.0-20161011182207-e0f54129b8bb
 	github.com/gorilla/csrf v1.6.0 // indirect
 	github.com/gorilla/handlers v1.4.1 // indirect
 	github.com/gorilla/mux v1.7.3 // indirect
 	github.com/logrusorgru/aurora v0.0.0-20191116043053-66b7ad493a23 // indirect
 	github.com/mattn/go-runewidth v0.0.13
 	github.com/mattn/go-sqlite3 v1.14.10 // indirect
+	github.com/muesli/termenv v0.9.0
 	github.com/pterm/pterm v0.12.27 // indirect
 	github.com/sergi/go-diff v1.0.0 // indirect
 	github.com/spf13/cobra v1.2.1
