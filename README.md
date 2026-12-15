@@ -28,4 +28,6 @@ Build the CLI with `go build .` and put the resulting binary on your `PATH`. To 
 
 Use `-f` to choose an output format. `block` is the default terminal view, `box` draws a border, `text` prints plain text, and `yaml` exposes the entry metadata.
 
+For a blank line before the card, run `tilbit --leading-newline` or `tilbit show random --leading-newline`.
+
 [Developer notes](docs/developer-notes.md) · [MIT License](LICENSE)

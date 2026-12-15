@@ -20,6 +20,10 @@ func ShowCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 			if err != nil {
 				panic(err)
 			}
+			leadingNewline, _ := cmd.Flags().GetBool("leading-newline")
+			if leadingNewline && len(tilbits) > 0 && (Config.outputFormat == "block" || Config.outputFormat == "box") {
+				fmt.Fprintln(cmd.OutOrStdout())
+			}
 			for _, tilbit := range tilbits {
 				text, _ := core.GetBitString(tilbit, Config.outputFormat)
 				fmt.Fprint(cmd.OutOrStdout(), text)
@@ -28,5 +32,6 @@ func ShowCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 	}
 	cmd.Flags().StringVarP(&Config.outputFormat, "output-format", "f", "block", "Output format for show command")
 	cmd.Flags().StringSliceVarP(&Config.sources, "source", "i", make([]string, 0), "Source list. Currently only handles directories. Ultimately will handle arbitrary URIs")
+	cmd.Flags().Bool("leading-newline", false, "Print a blank line before block or box output")
 	return &cmd
 }

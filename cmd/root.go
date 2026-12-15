@@ -27,6 +27,7 @@ func RootCmd(inputTilbits ...core.Tilbit) *cobra.Command {
 		},
 		Version: core.VERSION,
 	}
+	rcmd.Flags().Bool("leading-newline", false, "Print a blank line before block or box output")
 	return &rcmd
 }
 
